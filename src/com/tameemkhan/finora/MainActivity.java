@@ -9,7 +9,8 @@ import android.view.View;
 import android.webkit.*;
 
 public class MainActivity extends Activity {
-    private static final String HOME = "https://finora-app.netlify.app";
+    private static final String HOST = "khantameem29.github.io";
+    private static final String HOME = "https://khantameem29.github.io/finora/";
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
 
@@ -30,15 +31,16 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                String scheme = r.getUrl().getScheme();
-                if ("http".equals(scheme) || "https".equals(scheme)) return false;
+                // the app itself stays inside; other links (GitHub, email...) open outside
+                Uri u = r.getUrl();
+                if (HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith(Uri.parse(HOME).getPath())) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception e) { }
                 return true;
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) v.loadDataWithBaseURL(null,
                     "<html><body style='margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0A0A12;color:#CBD5E1;font-family:sans-serif;text-align:center;padding:24px;box-sizing:border-box'>"
-                    + "<div><h2 style='color:#fff'>No internet connection</h2><p>Finora needs internet to load.</p>"
+                    + "<div><h2 style='color:#fff'>First start needs internet</h2><p>Connect to the internet once to set up Finora. After that it works offline: everything runs on your phone.</p>"
                     + "<a href='" + HOME + "' style='display:inline-block;margin-top:12px;padding:12px 22px;border-radius:10px;background:#8B5CF6;color:#fff;text-decoration:none;font-weight:600'>Try again</a></div></body></html>",
                     "text/html", "utf-8", null);
             }
